@@ -219,7 +219,8 @@ label.lab{font-weight:900;font-size:16px;display:block;margin-top:10px;text-alig
   1️⃣ White moves first. Take turns!<br>
   2️⃣ Tap your piece — green dots show where it can go. Red rings = you can capture!<br>
   3️⃣ Trap the other King so he can't escape = <b>CHECKMATE</b>, you win! 👑<br>
-  4️⃣ Special moves are in the game: castling 🏰, en passant, and pawn promotion 👑 — just tap and try!</p>
+  4️⃣ Special moves are in the game: castling 🏰, en passant, and pawn promotion 👑 — just tap and try!<br>
+  5️⃣ Careful! If a king is trapped with no moves but is <b>NOT in check</b>, that is <b>STALEMATE</b> — a draw, nobody wins! 🤝</p>
  </div>
  <div class="rowbtns"><button class="pillbtn" onclick="show('scrHome')">⬅ Back to play</button></div>
 </section>
@@ -713,7 +714,7 @@ function render(){
  fillCard('Top',top);fillCard('Bot',bot);
  /* banner */
  var banner;
- if(G.gameOver)banner='🏁 Game over!';
+ if(G.gameOver)banner=G.endStatus==='stalemate'?'🤝 Stalemate — Draw!':G.endStatus==='checkmate'?'👑 Checkmate!':'🏁 Game over!';
  else if(G.mode==='comp')banner=s.turn===G.humanColor?'⭐ Your turn!':ROBOTS[G.difficulty].face+' Robot is moving…';
  else banner=(s.turn==='w'?'⚪ ':'⚫ ')+playerName(s.turn)+' to move'+(inCheck(s,s.turn)?' — CHECK! ⚠️':'');
  if(G.mode==='comp'&&!G.gameOver&&s.turn===G.humanColor&&inCheck(s,s.turn))banner='⚠️ CHECK! Protect your king!';
@@ -789,7 +790,8 @@ function maybeRobot(){
   if(r)doMove(r.move);
  },420);}
 function finishGame(st,mover){
- G.gameOver=true;G.thinking=false;$('thinking').classList.remove('on');
+ G.gameOver=true;G.endStatus=st;G.thinking=false;$('thinking').classList.remove('on');
+ if(st==='stalemate')bubble('🤝 Stalemate! The king is trapped but NOT in check — that means a draw, nobody wins!');
  var title,emoji,text,reward='';
  var winner=null;
  if(st==='checkmate'){winner=mover||opp(G.state.turn);}
@@ -821,7 +823,7 @@ function finishGame(st,mover){
   emoji='👑';title='CHECKMATE!';
   text=playerName(winner)+' wins the game! 🎉';
   if(G.mode==='comp'&&winner!==G.humanColor){emoji='🤖';text=ROBOTS[G.difficulty].name+' wins this time. You can beat it — try again!';}
- }else if(st==='stalemate'){emoji='🤝';title='Stalemate — Draw!';text='No moves left, but the king is not in check. Nobody wins!';}
+ }else if(st==='stalemate'){emoji='🤝';title='Stalemate — Draw!';text='The king is trapped with no moves left, but he is NOT in check. That is stalemate — nobody wins, it is a draw!';}
  else if(st==='draw'){emoji='🤝';title='Draw!';text='The game is a tie. Great battle, both of you!';}
  else if(st==='resign'){emoji='🏳️';title='Game Over';text=playerName(winner)+' wins!';}
  $('overEmoji').textContent=emoji;$('overTitle').textContent=title;
