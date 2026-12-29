@@ -96,7 +96,8 @@ body.theme-ocean .sq.light{background:#caf0f8}body.theme-ocean .sq.dark{backgrou
 .sq.check{box-shadow:inset 0 0 0 100px rgba(255,45,45,.65)}
 .sq .dot{position:absolute;width:30%;height:30%;border-radius:50%;background:rgba(0,160,80,.65);pointer-events:none;z-index:2}
 .sq .ring{position:absolute;inset:3%;border-radius:50%;border:6px solid rgba(230,40,40,.75);pointer-events:none;z-index:2}
-.piece{font-size:clamp(30px,9.5vw,52px);line-height:1;pointer-events:none;z-index:1;transition:transform .15s}
+.piece{font-size:clamp(30px,9.5vw,52px);line-height:1;pointer-events:none;z-index:1;transition:transform .15s;
+ font-family:"Segoe UI Symbol","Noto Sans Symbols 2","DejaVu Sans","Arial Unicode MS",sans-serif}
 .piece.w{color:#fff;text-shadow:0 0 3px #000,2px 2px 0 #333,-1px -1px 0 #333,1px -1px 0 #333,-1px 1px 0 #333,0 4px 4px rgba(0,0,0,.4)}
 .piece.b{color:#1a1a2e;text-shadow:0 0 3px rgba(255,255,255,.6),0 4px 4px rgba(0,0,0,.45)}
 .sq.sel .piece{transform:scale(1.18) translateY(-3px)}
@@ -146,7 +147,7 @@ label.lab{font-weight:900;font-size:16px;display:block;margin-top:10px;text-alig
 <div class="bgpieces" aria-hidden="true"></div>
 <div class="wrap">
 <header>
- <div class="logo"><span class="knight">♞</span> Chess Kingdom</div>
+ <div class="logo"><span class="knight">♞︎</span> Chess Kingdom</div>
  <div class="tagline">Play a friend, play by link, or battle the computer!</div>
  <div class="statsbar">
   <span class="chip" id="chipStars">⭐ 0 stars</span>
@@ -166,7 +167,7 @@ label.lab{font-weight:900;font-size:16px;display:block;margin-top:10px;text-alig
   <h2>🎨 Pick your kingdom</h2>
   <div class="themegrid" id="themeGrid"></div>
  </div>
- <div class="mascot"><div class="face">♞</div><div class="bubble" id="homeBubble">Hi! I'm Sir Hops the Knight. Tap a big button and let's play chess!</div></div>
+ <div class="mascot"><div class="face">♞︎</div><div class="bubble" id="homeBubble">Hi! I'm Sir Hops the Knight. Tap a big button and let's play chess!</div></div>
 </section>
 
 <!-- DIFFICULTY -->
@@ -243,7 +244,7 @@ label.lab{font-weight:900;font-size:16px;display:block;margin-top:10px;text-alig
  <div class="turnbanner" id="turnBanner"></div>
  <div class="thinking" id="thinking">🤖 Robot is thinking<span class="dots"><span>.</span><span>.</span><span>.</span></span></div>
  <div class="boardwrap"><div class="board" id="board"></div></div>
- <div class="mascot"><div class="face">♞</div><div class="bubble" id="gameBubble">Tap one of your pieces to start!</div></div>
+ <div class="mascot"><div class="face">♞︎</div><div class="bubble" id="gameBubble">Tap one of your pieces to start!</div></div>
  <div class="controls">
   <button class="ctl" id="btnHint" onclick="giveHint()">💡 Hint</button>
   <button class="ctl" id="btnUndo" onclick="undoMove()">↩️ Undo</button>
@@ -257,7 +258,7 @@ label.lab{font-weight:900;font-size:16px;display:block;margin-top:10px;text-alig
  <div class="movelist" id="moveList">Moves will show here…</div>
 </section>
 
-<div class="footer">♟️ Chess Kingdom — free, no ads, no chat with strangers.<br>
+<div class="footer">♟︎️ Chess Kingdom — free, no ads, no chat with strangers.<br>
 Play by Link only works with people you send the link to. Stars &amp; stickers are saved on this device.</div>
 </div>
 
@@ -303,7 +304,7 @@ Play by Link only works with people you send the link to. Stars &amp; stickers a
 <script>
 /* ============ CHESS ENGINE (full rules) ============ */
 'use strict';
-var GLYPH={k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
+var GLYPH={k:'♚︎',q:'♛︎',r:'♜︎',b:'♝︎',n:'♞︎',p:'♟︎'};
 var VAL={p:100,n:320,b:330,r:500,q:900,k:20000};
 var PST={
  p:[0,0,0,0,0,0,0,0, 5,10,10,-20,-20,10,10,5, 5,-5,-10,0,0,-10,-5,5, 0,0,0,20,20,0,0,0, 5,5,10,25,25,10,5,5, 10,10,20,30,30,20,10,10, 50,50,50,50,50,50,50,50, 0,0,0,0,0,0,0,0],
@@ -947,7 +948,7 @@ function shareLink(){
  if(!G||G.mode!=='link')return;
  var url=linkURL();
  if(navigator.share){
-  navigator.share({title:'Chess Kingdom — your move!',text:'♟️ Your move in our chess game!',url:url})
+  navigator.share({title:'Chess Kingdom — your move!',text:'♟︎️ Your move in our chess game!',url:url})
    .catch(function(){showShare(url);});
  }else showShare(url);}
 function showShare(url){
@@ -975,12 +976,12 @@ function showStickers(){
   '🏅 '+got+' of '+STICKERS.length+' stickers collected</p>';
  show('scrStickers');}
 function buildHow(){
- var rows=[['♚','King','Moves 1 square any way. Protect him — if he is trapped, game over!'],
-  ['♛','Queen','The superstar! Moves any number of squares, any direction.'],
-  ['♜','Rook','Moves in straight lines — up, down, left, right.'],
-  ['♝','Bishop','Moves on diagonals, like a slide.'],
-  ['♞','Knight','Jumps in an L shape and can hop over pieces. That\'s me, Sir Hops!'],
-  ['♟','Pawn','Marches forward, captures diagonally. Reach the end to become a Queen!']];
+ var rows=[['♚︎','King','Moves 1 square any way. Protect him — if he is trapped, game over!'],
+  ['♛︎','Queen','The superstar! Moves any number of squares, any direction.'],
+  ['♜︎','Rook','Moves in straight lines — up, down, left, right.'],
+  ['♝︎','Bishop','Moves on diagonals, like a slide.'],
+  ['♞︎','Knight','Jumps in an L shape and can hop over pieces. That\'s me, Sir Hops!'],
+  ['♟︎','Pawn','Marches forward, captures diagonally. Reach the end to become a Queen!']];
  $('pieceGuide').innerHTML=rows.map(function(r){
   return '<div class="pg"><div class="g">'+r[0]+'</div><div><div class="n">'+r[1]+'</div><div class="d">'+r[2]+'</div></div></div>';}).join('');}
 function buildThemes(){
@@ -994,7 +995,7 @@ function buildThemes(){
   grid.appendChild(b);});}
 function applyTheme(){document.body.className=profile.theme==='kingdom'?'':'theme-'+profile.theme;}
 function buildBg(){
- var bg=document.querySelector('.bgpieces'),glyphs=['♞','♜','♝','♛','♟','♚'];
+ var bg=document.querySelector('.bgpieces'),glyphs=['♞︎','♜︎','♝︎','♛︎','♟︎','♚︎'];
  for(var i=0;i<14;i++){var s=document.createElement('span');s.textContent=glyphs[i%glyphs.length];
   s.style.left=(Math.random()*94)+'vw';s.style.top=(Math.random()*92)+'vh';
   s.style.animationDelay=(Math.random()*4)+'s';bg.appendChild(s);}}
@@ -1042,7 +1043,7 @@ function loadFromHash(){
    $('drawModal').classList.add('on');
    bubble('🤝 Draw offer! Accept it, or keep playing and make your move.');
   }else{
-   bubble('♟️ It\'s '+(st.turn==='w'?'White':'Black')+'\'s move — that\'s you! Make your move, then tap 🔗 Send Move Link to send it back.');}
+   bubble('♟︎️ It\'s '+(st.turn==='w'?'White':'Black')+'\'s move — that\'s you! Make your move, then tap 🔗 Send Move Link to send it back.');}
  }catch(e){show('scrHome');}}
 </script>
 </body>
