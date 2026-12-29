@@ -220,7 +220,8 @@ label.lab{font-weight:900;font-size:16px;display:block;margin-top:10px;text-alig
   2️⃣ Tap your piece — green dots show where it can go. Red rings = you can capture!<br>
   3️⃣ Trap the other King so he can't escape = <b>CHECKMATE</b>, you win! 👑<br>
   4️⃣ Special moves are in the game: castling 🏰, en passant, and pawn promotion 👑 — just tap and try!<br>
-  5️⃣ Careful! If a king is trapped with no moves but is <b>NOT in check</b>, that is <b>STALEMATE</b> — a draw, nobody wins! 🤝</p>
+  5️⃣ Careful! If a king is trapped with no moves but is <b>NOT in check</b>, that is <b>STALEMATE</b> — a draw, nobody wins! 🤝<br>
+  6️⃣ Both players can also agree to a draw anytime with <b>🤝 Offer Draw</b> — no need to force stalemate! And <b>🏳️ Resign</b> means you give up and the other player wins.</p>
  </div>
  <div class="rowbtns"><button class="pillbtn" onclick="show('scrHome')">⬅ Back to play</button></div>
 </section>
@@ -248,8 +249,9 @@ label.lab{font-weight:900;font-size:16px;display:block;margin-top:10px;text-alig
   <button class="ctl" id="btnUndo" onclick="undoMove()">↩️ Undo</button>
   <button class="ctl" onclick="flipBoard()">🔄 Flip</button>
   <button class="ctl" id="btnShare" onclick="shareLink()" style="display:none">🔗 Send Move Link</button>
+  <button class="ctl" id="btnDraw" onclick="offerDraw()">🤝 Offer Draw</button>
   <button class="ctl" onclick="newGameSame()">🆕 New Game</button>
-  <button class="ctl" onclick="resignGame()">🏳️ Give Up</button>
+  <button class="ctl" onclick="resignGame()">🏳️ Resign</button>
   <button class="ctl" onclick="goHome()">🏠 Home</button>
  </div>
  <div class="movelist" id="moveList">Moves will show here…</div>
@@ -275,6 +277,16 @@ Play by Link only works with people you send the link to. Stars &amp; stickers a
  <div class="rowbtns">
   <button class="pillbtn" onclick="closeOver();newGameSame()">🔁 Play Again</button>
   <button class="pillbtn alt" onclick="closeOver();goHome()">🏠 Home</button>
+ </div>
+</div></div>
+
+<!-- DRAW OFFER -->
+<div class="modal" id="drawModal"><div class="modalbox">
+ <div class="big">🤝</div><h2>Draw offer!</h2>
+ <p id="drawText"></p>
+ <div class="rowbtns">
+  <button class="pillbtn" onclick="answerDraw(true)">🤝 Accept Draw</button>
+  <button class="pillbtn alt" onclick="answerDraw(false)">▶ Keep Playing</button>
  </div>
 </div></div>
 
@@ -714,7 +726,7 @@ function render(){
  fillCard('Top',top);fillCard('Bot',bot);
  /* banner */
  var banner;
- if(G.gameOver)banner=G.endStatus==='stalemate'?'🤝 Stalemate — Draw!':G.endStatus==='checkmate'?'👑 Checkmate!':'🏁 Game over!';
+ if(G.gameOver)banner=G.endStatus==='stalemate'?'🤝 Stalemate — Draw!':G.endStatus==='draw-agreement'?'🤝 Draw by Agreement!':G.endStatus==='checkmate'?'👑 Checkmate!':'🏁 Game over!';
  else if(G.mode==='comp')banner=s.turn===G.humanColor?'⭐ Your turn!':ROBOTS[G.difficulty].face+' Robot is moving…';
  else banner=(s.turn==='w'?'⚪ ':'⚫ ')+playerName(s.turn)+' to move'+(inCheck(s,s.turn)?' — CHECK! ⚠️':'');
  if(G.mode==='comp'&&!G.gameOver&&s.turn===G.humanColor&&inCheck(s,s.turn))banner='⚠️ CHECK! Protect your king!';
@@ -726,7 +738,8 @@ function render(){
   $('moveList').innerHTML=html;$('moveList').scrollTop=9999;
  }else $('moveList').textContent=G.mode==='link'?'Link game — moves you make here will show.':'Moves will show here…';
  $('btnUndo').disabled=!G.history.length||G.thinking;
- $('btnHint').disabled=G.gameOver||G.thinking||(G.mode==='comp'&&s.turn!==G.humanColor);}
+ $('btnHint').disabled=G.gameOver||G.thinking||(G.mode==='comp'&&s.turn!==G.humanColor);
+ $('btnDraw').disabled=G.gameOver||G.thinking||(G.mode==='comp'&&s.turn!==G.humanColor);}
 function tapSquare(i){
  if(!G||G.gameOver||G.thinking)return;
  var s=G.state;
@@ -756,7 +769,7 @@ function doMove(m){
  var wasCapture=!!m.captured,wasCastle=!!m.castle,wasPromo=!!m.promo;
  var mover=s.turn;
  G.state=applyMove(s,m);
- G.lastMove={from:m.from,to:m.to};G.selected=-1;G.hintMove=null;G.resignArmed=false;
+ G.lastMove={from:m.from,to:m.to};G.selected=-1;G.hintMove=null;G.resignArmed=false;G.drawCooldown=false;
  G.legal=legalMoves(G.state);
  var key=posKey(G.state);G.posCounts[key]=(G.posCounts[key]||0)+1;
  if(wasCapture&&(G.mode!=='comp'||mover===G.humanColor)){profile.captures++;saveProfile();}
@@ -823,7 +836,8 @@ function finishGame(st,mover){
   emoji='👑';title='CHECKMATE!';
   text=playerName(winner)+' wins the game! 🎉';
   if(G.mode==='comp'&&winner!==G.humanColor){emoji='🤖';text=ROBOTS[G.difficulty].name+' wins this time. You can beat it — try again!';}
- }else if(st==='stalemate'){emoji='🤝';title='Stalemate — Draw!';text='The king is trapped with no moves left, but he is NOT in check. That is stalemate — nobody wins, it is a draw!';}
+ }else if(st==='draw-agreement'){emoji='🤝';title='Draw by Agreement!';text='Both players agreed to a draw. Nobody wins, nobody loses — great game!';}
+ else if(st==='stalemate'){emoji='🤝';title='Stalemate — Draw!';text='The king is trapped with no moves left, but he is NOT in check. That is stalemate — nobody wins, it is a draw!';}
  else if(st==='draw'){emoji='🤝';title='Draw!';text='The game is a tie. Great battle, both of you!';}
  else if(st==='resign'){emoji='🏳️';title='Game Over';text=playerName(winner)+' wins!';}
  $('overEmoji').textContent=emoji;$('overTitle').textContent=title;
@@ -835,10 +849,60 @@ function finishGame(st,mover){
 function closeOver(){$('overModal').classList.remove('on');}
 function resignGame(){
  if(!G||G.gameOver||G.thinking)return;
- if(!G.resignArmed){G.resignArmed=true;bubble('🏳️ Tap Give Up one more time if you really want to stop this game.');
+ if(!G.resignArmed){G.resignArmed=true;bubble('🏳️ Resign means you give up and the other player wins. Tap Resign one more time if you are sure.');
   setTimeout(function(){if(G)G.resignArmed=false;},3500);return;}
  var loser=G.mode==='comp'?G.humanColor:G.state.turn;
  finishGame('resign',opp(loser));}
+/* Draw by agreement: both players say yes = draw, no need to force stalemate */
+function offerDraw(){
+ if(!G||G.gameOver||G.thinking)return;
+ if(G.mode==='comp'){
+  if(G.state.turn!==G.humanColor)return;
+  if(G.drawCooldown){bubble('🤝 The robot already said no — make a move first, then you can offer again.');return;}
+  var robot=ROBOTS[G.difficulty];
+  var scoreWhite=evaluate(G.state);
+  var robotScore=G.humanColor==='w'?-scoreWhite:scoreWhite;
+  var limit={easy:220,medium:90,hard:35,super:0}[G.difficulty];
+  if(robotScore<=limit){
+   bubble('🤝 '+robot.name+' accepts the draw!');
+   finishGame('draw-agreement');
+  }else{
+   G.drawCooldown=true;
+   bubble(robot.face+' '+robot.name+' says: "No thanks, I think I am winning! Keep playing!"');
+   snd('select');render();}
+  return;}
+ if(G.mode==='link'){
+  /* send the offer inside the link; the other player accepts or declines when they open it */
+  G.pendingOffer=true;
+  var url=linkURL()+'&offer='+(G.state.turn);
+  if(navigator.share){
+   navigator.share({title:'Chess Kingdom — draw offer!',text:'🤝 I offer a draw in our chess game!',url:url})
+    .catch(function(){showShare(url);});
+  }else showShare(url);
+  $('shareText').textContent='🤝 Send this link to offer a draw. When they open it, they can Accept Draw or Keep Playing.';
+  bubble('🤝 Draw offer ready — send the link! If they accept, the game is a draw.');
+  return;}
+ /* friend, same device: the other player answers */
+ var offerer=G.state.turn,answerer=opp(offerer);
+ G.pendingOffer=true;
+ $('drawText').textContent=playerName(offerer)+' offers a draw. '+playerName(answerer)+', do you accept? A draw means nobody wins and nobody loses.';
+ $('drawModal').classList.add('on');snd('select');}
+function answerDraw(accept){
+ $('drawModal').classList.remove('on');
+ if(!G||G.gameOver)return;
+ G.pendingOffer=false;
+ if(accept){
+  finishGame('draw-agreement');
+  if(G.mode==='link'){
+   /* let them send the agreed result back */
+   setTimeout(function(){
+    var url=linkURL()+'&result=draw';
+    showShare(url);
+    $('shareText').textContent='🤝 Draw agreed! Send this link back so the other player sees the final result.';
+   },900);}
+ }else{
+  bubble('▶ Draw declined — keep playing! May the best player win.');
+  snd('move');render();}}
 function undoMove(){
  if(!G||!G.history.length||G.thinking)return;
  var steps=(G.mode==='comp'&&G.history.length>=2&&!G.gameOver)?2:1;
@@ -962,13 +1026,23 @@ function loadFromHash(){
   var fen=decodeURIComponent(params.get('g'));
   var st=fromFEN(fen); /* validate */
   if(kingSq(st.board,'w')<0||kingSq(st.board,'b')<0)throw new Error('no kings');
-  /* ignore echoes of our own current position */
-  if(G&&G.mode==='link'&&toFEN(G.state)===toFEN(st))return;
+  var offer=params.get('offer'),result=params.get('result');
+  /* ignore echoes of our own current position (but always honour a draw offer/result) */
+  if(G&&G.mode==='link'&&toFEN(G.state)===toFEN(st)&&!result&&!(offer&&!G.pendingOffer))return;
   var last=null,lp=params.get('last');
   if(lp&&/^\d+-\d+$/.test(lp)){var parts=lp.split('-');last={from:+parts[0],to:+parts[1]};}
   document.querySelectorAll('.modal').forEach(function(m){m.classList.remove('on');});
   startGame({mode:'link',fen:fen,lastMove:last,names:{w:'⚪ White',b:'⚫ Black'}});
-  bubble('♟️ It\'s '+(st.turn==='w'?'White':'Black')+'\'s move — that\'s you! Make your move, then tap 🔗 Send Move Link to send it back.');
+  if(result==='draw'&&!G.gameOver){
+   finishGame('draw-agreement');
+   bubble('🤝 Both players agreed — draw! Great game.');
+  }else if((offer==='w'||offer==='b')&&!G.gameOver){
+   G.pendingOffer=true;
+   $('drawText').textContent='The other player offers a draw. Do you accept? A draw means nobody wins and nobody loses.';
+   $('drawModal').classList.add('on');
+   bubble('🤝 Draw offer! Accept it, or keep playing and make your move.');
+  }else{
+   bubble('♟️ It\'s '+(st.turn==='w'?'White':'Black')+'\'s move — that\'s you! Make your move, then tap 🔗 Send Move Link to send it back.');}
  }catch(e){show('scrHome');}}
 </script>
 </body>
